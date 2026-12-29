@@ -7,7 +7,8 @@ button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .top{display:flex;justify-content:space-between;align-items:center;max-width:960px;margin:auto;padding:12px 16px}
 .top a{text-decoration:none;padding:8px 0}
-.brand{font-size:24px;font-weight:800;color:var(--ink)}
+.brand{font-size:24px;font-weight:800;color:var(--ink);margin-right:auto}
+#back{font-size:34px;line-height:1;min-width:44px;margin-left:-8px;padding:4px 8px 8px;color:var(--ink)}
 main{max-width:960px;margin:auto;padding:0 16px}
 h1{font-size:30px;line-height:1.25;margin:16px 0 4px}
 h2{font-size:19px;margin:28px 0 8px}

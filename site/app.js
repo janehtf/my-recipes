@@ -1,5 +1,5 @@
 const { recipes, notes } = window.DATA;
-const app = document.getElementById('app'), bar = document.getElementById('bar');
+const app = document.getElementById('app'), bar = document.getElementById('bar'), back = document.getElementById('back');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const enc = encodeURIComponent, find = n => recipes.find(r => r.name === n);
 let picked = [], q = '', tag = '', eatAt = '', eatSet = false, showBad = false; // eatSet：自己改过开饭时间
@@ -124,8 +124,13 @@ function route() {
   } else if (page === 'export') exportPage();
   else if (page === 'r' && find(decodeURIComponent(arg))) detail(find(decodeURIComponent(arg)));
   else home();
+  back.hidden = !page;
   drawBar();
 }
+// 记下在站内点了几层：有上一页就退回去，从别人发的链接直接打开的就回首页
+let depth = history.state?.depth ?? 0;
+if (!history.state) history.replaceState({ depth }, '');
+back.addEventListener('click', e => { if (depth > 0) { e.preventDefault(); history.back(); } });
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
@@ -144,5 +149,8 @@ document.addEventListener('input', e => {
   if (e.target.id === 'q') { q = e.target.value; cards(); }
   if (e.target.id === 'at') { eatAt = e.target.value; eatSet = true; timeTable(picked.map(find)); }
 });
-addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
+addEventListener('hashchange', () => {
+  if (history.state) depth = history.state.depth; else history.replaceState({ depth: ++depth }, '');
+  route(); scrollTo(0, 0);
+});
 route();
