@@ -16,10 +16,23 @@ const flag = r => [r.bad && '不好吃', r.status].filter(Boolean).map(s => ` <s
 const pickBtn = (r, cls) => { const on = picked.includes(r.name);
   return `<button class="${cls}" data-pick="${esc(r.name)}" aria-pressed="${on}">${on ? '已选，今天吃' : '今天吃'}</button>`; };
 
+// notes.md 里可以写列表、表格和普通段落
 function notesHtml() {
+  const cells = l => l.replace(/^\||\|\s*$/g, '').split('|').map(c => esc(c.trim()));
+  const kind = l => /^[-*] /.test(l) ? 'list' : l.startsWith('|') ? 'table' : 'text';
   return notes.split(/^## /m).filter(s => s.trim()).map(s => {
-    const [h, ...rest] = s.split('\n');
-    return `<h2>${esc(h)}</h2>` + list('ul', rest.filter(l => /^[-*] /.test(l)).map(l => l.slice(2)), 'plain');
+    const [h, ...lines] = s.split('\n'), groups = [];
+    for (const l of lines.map(l => l.trim()).filter(Boolean)) {
+      const g = groups[groups.length - 1];
+      if (g && g.kind === kind(l) && g.kind !== 'text') g.lines.push(l); else groups.push({ kind: kind(l), lines: [l] });
+    }
+    return `<h2>${esc(h)}</h2>` + groups.map(({ kind, lines }) => {
+      if (kind === 'list') return list('ul', lines.map(l => l.slice(2)), 'plain');
+      if (kind === 'text') return `<p>${esc(lines[0])}</p>`;
+      const [head, ...rows] = lines.filter(l => !/^[|\s:-]+$/.test(l)).map(cells);
+      return `<div class="scroll"><table class="ref"><thead><tr>${head.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r =>
+        `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    }).join('');
   }).join('');
 }
 function body(r) {

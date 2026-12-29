@@ -53,6 +53,8 @@ thead th{background:var(--tint);vertical-align:bottom}
 .season td button{all:unset;cursor:pointer;display:block;width:100%;min-height:24px}
 .season td button:focus-visible{outline:3px solid var(--blue)}
 .season td button[aria-pressed=true]{color:#6b778c;text-decoration:line-through}
+.ref td:first-child{font-weight:600}
+.ref td:last-child{min-width:104px}
 .none{color:#a9b4c4}
 .time th{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--blue);width:1%}
 .time tr:last-child{font-weight:700}
