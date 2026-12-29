@@ -27,6 +27,7 @@ div.pic{display:grid;place-items:center}
 .pick{border:0;border-top:1px solid var(--line);background:none;padding:10px;cursor:pointer;color:var(--blue);font-weight:600;min-height:44px}
 .pick[aria-pressed=true]{background:var(--blue);color:#fff}
 .hero{border-radius:14px;overflow:hidden;max-width:520px}
+.hero img.pic{aspect-ratio:auto;height:auto}
 .cols{display:grid;gap:0 32px}
 @media(min-width:700px){.cols{grid-template-columns:1fr 1.5fr}}
 .ing{list-style:none;padding:0;margin:0}
