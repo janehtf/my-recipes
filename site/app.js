@@ -2,7 +2,7 @@ const { recipes, notes } = window.DATA;
 const app = document.getElementById('app'), bar = document.getElementById('bar');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const enc = encodeURIComponent, find = n => recipes.find(r => r.name === n);
-let picked = [], q = '', tag = '', eatAt = '', eatSet = false; // eatSet：自己改过开饭时间
+let picked = [], q = '', tag = '', eatAt = '', eatSet = false, showBad = false; // eatSet：自己改过开饭时间
 
 const link = r => `#/r/${enc(r.name)}`;
 const todayLink = () => '#/today/' + picked.map(enc).join(',');
@@ -12,7 +12,7 @@ const pic = r => r.photo ? `<img class="pic" src="${r.photo}" alt="${esc(r.name)
 const plateChar = r => (r.name.match(/[翅兰蛋汤菇饼鱼虾豆面饭]/) || [r.name[0]])[0];
 const list = (tagName, xs, cls = '') => `<${tagName} class="${cls}">${xs.map(x => `<li>${esc(x)}</li>`).join('')}</${tagName}>`;
 const ing = xs => `<ul class="ing">${xs.map(i => `<li><span>${esc(i.name)}</span><span>${esc(i.amount)}</span></li>`).join('')}</ul>`;
-const flag = r => r.status ? ` <span class="flag">${esc(r.status)}</span>` : '';
+const flag = r => [r.bad && '不好吃', r.status].filter(Boolean).map(s => ` <span class="flag">${esc(s)}</span>`).join('');
 const pickBtn = (r, cls) => { const on = picked.includes(r.name);
   return `<button class="${cls}" data-pick="${esc(r.name)}" aria-pressed="${on}">${on ? '已选，今天吃' : '今天吃'}</button>`; };
 
@@ -29,17 +29,21 @@ function body(r) {
 }
 function cards() {
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const hit = recipes.filter(r => (!tag || r.tags.includes(tag)) && words.every(w =>
+  const all = recipes.filter(r => (!tag || r.tags.includes(tag)) && words.every(w =>
     [r.name, ...r.tags, ...[...r.main, ...r.seasoning].map(i => i.name + i.amount)].join(' ').toLowerCase().includes(w)));
+  const bad = all.filter(r => r.bad).length, hit = all.filter(r => showBad || !r.bad);
+  const more = document.getElementById('more');
+  more.hidden = !bad;
+  more.innerHTML = `<button class="quiet" data-bad>${showBad ? '收起' : '显示'}不好吃的（${bad}）</button>`;
   document.getElementById('grid').innerHTML = hit.map(r => `<div class="card"><a href="${link(r)}">${pic(r)}
     <b>${esc(r.name)}</b><small>${r.cook + r.rest}分钟${flag(r)}</small></a>${pickBtn(r, 'pick')}</div>`).join('')
-    || '<p class="soft">没找到。换个菜名或食材试试。</p>';
+    || `<p class="soft">${bad ? '只找到不好吃的。' : '没找到。换个菜名或食材试试。'}</p>`;
 }
 function home() {
   const tags = [...new Set(recipes.flatMap(r => r.tags))];
   app.innerHTML = `<input id="q" type="search" placeholder="搜菜名、食材、标签" aria-label="搜索" value="${esc(q)}">
     <div class="tags">${['', ...tags].map(t => `<button data-tag="${esc(t)}" aria-pressed="${t === tag}">${esc(t || '全部')}</button>`).join('')}</div>
-    <div class="grid" id="grid"></div><div class="notes">${notesHtml()}</div>`;
+    <div class="grid" id="grid"></div><div class="row" id="more"></div><div class="notes">${notesHtml()}</div>`;
   cards();
 }
 function detail(r) {
@@ -84,7 +88,7 @@ function today(ds) {
   timeTable(ds);
 }
 function exportPage() {
-  app.innerHTML = `<div class="noprint"><h1>导出</h1><p>一共${recipes.length}道菜。</p>
+  app.innerHTML = `<div class="noprint"><h1>导出</h1><p>一共${recipes.length}道菜${recipes.some(r => r.bad) ? `，包括${recipes.filter(r => r.bad).length}道不好吃的` : ''}。</p>
   <div class="row"><button class="btn main" data-md>下载 Markdown（发给 Claude）</button><button class="btn" data-print>打印或存成 PDF</button></div></div>
   <div class="book">${recipes.map(r => `<article>${body(r)}</article>`).join('')}</div>`;
 }
@@ -117,6 +121,7 @@ document.addEventListener('click', e => {
     const on = picked.includes(d.pick);
     b.setAttribute('aria-pressed', on); b.textContent = on ? '已选，今天吃' : '今天吃'; drawBar();
   } else if ('tag' in d) { tag = d.tag; document.querySelectorAll('[data-tag]').forEach(x => x.setAttribute('aria-pressed', x === b)); cards(); }
+  else if ('bad' in d) { showBad = !showBad; cards(); }
   else if ('done' in d) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
   else if ('clear' in d) { picked = []; route(); }
   else if ('print' in d) print();

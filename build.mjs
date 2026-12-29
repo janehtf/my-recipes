@@ -49,6 +49,7 @@ function parse(file) {
     const t = s.match(/^(\S+)\s+(.+)$/);
     return t ? { name: t[1], amount: t[2] } : { name: s, amount: '' };
   });
+  if (meta['评价'] && !['好吃', '不好吃'].includes(meta['评价'])) bad(`「评价」只能写「好吃」或「不好吃」，现在是「${meta['评价']}」`);
   if (!meta['时长']) bad('缺少「时长」');
   if (!sections['做法']) bad('缺少「## 做法」');
   const cook = num('时长'), rest = num('焖'), heat = meta['火候'] || '', pot = meta['锅'] || '蒸';
@@ -56,7 +57,7 @@ function parse(file) {
     name, // 还没有照片的菜先用 photos/placeholder.*
     photo: (p => p ? 'photos/' + encodeURIComponent(p) : null)(photos[name] || photos.placeholder),
     tags: (meta['标签'] || '').split(/[,，、]/).map(s => s.trim()).filter(Boolean),
-    serves: meta['份量'] || '', status: meta['状态'] || '', pot, heat, cook, rest,
+    serves: meta['份量'] || '', status: meta['状态'] || '', bad: meta['评价'] === '不好吃', pot, heat, cook, rest,
     time: meta['时间'] || `${heat}${cook}分钟` + (rest ? ` + 盖盖子焖${rest}分钟` : ''),
     marinate: meta['腌'] || '', prep: timed('提前'), later: timed('后放'),
     main: items('主料'), seasoning: items('调料'),
